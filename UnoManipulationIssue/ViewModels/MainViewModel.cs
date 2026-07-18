@@ -218,8 +218,12 @@ public partial class MainViewModel : ObservableObject, IMainViewModel
     [RelayCommand]
     private Task Strike()
     {
-        this.Response += this.responseFlip ? "POW " : "BIFF ";
-        this.responseFlip = !this.responseFlip;
+        // This dispatching should be handled internally by CommunityToolkit.Mvvm generated code.
+        this.uiDispatcher.Invoke(() =>
+        {
+            this.Response += this.responseFlip ? "POW " : "BIFF ";
+            this.responseFlip = !this.responseFlip;
+        });
         return Task.CompletedTask;
     }
 

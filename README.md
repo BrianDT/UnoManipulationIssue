@@ -16,3 +16,4 @@ Should work the same as Windows, Manipulation of one element should not impact o
 
 9/6/2026 - Confirmed still an issue on Uno 6.5.31
 23/6/2026 - Updated to Uno 6.5.36
+18/7/2026 - Updated to Uno 6.6.29 and net10
