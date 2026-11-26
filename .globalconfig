@@ -1,0 +1,2 @@
+is_global = true
+stylecop.ordering.usingDirectivesPlacement = insideNamespace
