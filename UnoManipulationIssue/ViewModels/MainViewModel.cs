@@ -61,16 +61,36 @@ public partial class MainViewModel : ObservableObject, IMainViewModel
 
     private bool responseFlip = false;
 
+    private Action<double, double> spritePositionCallback;
+
+    /// <summary>
+    /// The X co-ordinate of the sprite
+    /// </summary>
+    private double spriteX;
+
+    /// <summary>
+    /// The Y co-ordinate of the sprite
+    /// </summary>
+    private double spriteY;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="MainViewModel"/> class.
     /// </summary>
     /// <param name="uiDispatcher">A cross platform implementation of the UI Dispatcher facade</param>
-    public MainViewModel(IDispatchOnUIThread uiDispatcher)
+    /// <param name="spritePositionCallback">A callback that moves the sprite</param>
+    public MainViewModel(IDispatchOnUIThread uiDispatcher, Action<double, double> spritePositionCallback)
     {
         this.uiDispatcher = uiDispatcher;
-        this.freq = 250;
+        this.spritePositionCallback = spritePositionCallback;
+        this.freq = 100;
     }
 
+    /// <summary>
+    /// An event that will reactivate the action button
+    /// </summary>
+    public event Action? StrikeComplete;
+
+    /*
     /// <summary>
     /// Gets the X co-ordinate of the sprite
     /// </summary>
@@ -82,6 +102,7 @@ public partial class MainViewModel : ObservableObject, IMainViewModel
     /// </summary>
     [ObservableProperty]
     public partial double YPosition { get; private set; }
+    */
 
     /// <summary>
     /// Gets the button hit response
@@ -110,6 +131,7 @@ public partial class MainViewModel : ObservableObject, IMainViewModel
                 await this.Draw();
             },
             token);
+        this.StrikeComplete?.Invoke();
     }
 
     /// <summary>
@@ -131,7 +153,11 @@ public partial class MainViewModel : ObservableObject, IMainViewModel
 
         if (this.WindowSizeState != newState)
         {
-            this.WindowSizeState = newState;
+            // This dispatching should be handled internally by CommunityToolkit.Mvvm generated code but without it a COM exception is thrown.
+            this.uiDispatcher.Invoke(() =>
+            {
+                this.WindowSizeState = newState;
+            });
             this.OnVisualStateChanged(newState);
         }
     }
@@ -148,17 +174,25 @@ public partial class MainViewModel : ObservableObject, IMainViewModel
 
         var newX = width / 2.0;
         var newY = height / 2.0;
-        if (newX != this.XPosition)
+        bool updated = false;
+        if (newX != this.spriteX)
         {
-            this.XPosition = newX;
+            updated = true;
+            this.spriteX = newX;
         }
 
-        if (newY != this.YPosition)
+        if (newY != this.spriteY)
         {
-            this.YPosition = newY;
+            updated = true;
+            this.spriteY = newY;
         }
 
-        System.Diagnostics.Debug.WriteLine($"Sprite X: {this.XPosition:0.0}, Y: {this.YPosition:0.0}, Drawing area width {width}, height {height}");
+        if (updated)
+        {
+            this.spritePositionCallback(this.spriteX, this.spriteY);
+        }
+
+        System.Diagnostics.Debug.WriteLine($"Sprite X: {this.spriteX:0.0}, Y: {this.spriteY:0.0}, Drawing area width {width}, height {height}");
     }
 
     /// <summary>
@@ -222,6 +256,12 @@ public partial class MainViewModel : ObservableObject, IMainViewModel
         {
             this.Response += this.responseFlip ? "POW " : "BIFF ";
             this.responseFlip = !this.responseFlip;
+        });
+
+        Task.Run(async () =>
+        {
+            await Task.Delay(1000);
+            this.StrikeComplete?.Invoke();
         });
         return Task.CompletedTask;
     }
@@ -300,8 +340,8 @@ public partial class MainViewModel : ObservableObject, IMainViewModel
                 this.useGestureDeltas = GestureTrackingState.NotActive;
             }
 
-            double x = this.XPosition + deltaX;
-            double y = this.YPosition + deltaY;
+            double x = this.spriteX + deltaX;
+            double y = this.spriteY + deltaY;
             var limitX = this.drawingAreaWidth - 40;
             var limitY = this.drawingAreaHeight - 40;
 
@@ -323,14 +363,11 @@ public partial class MainViewModel : ObservableObject, IMainViewModel
                 y = limitY;
             }
 
-            System.Diagnostics.Debug.WriteLine($"Sprite X: {this.XPosition:0.0}, Y: {this.YPosition:0.0}");
+            this.spriteX = x;
+            this.spriteY = y;
+            this.spritePositionCallback(x, y);
 
-            // This dispatching should be handled internally by CommunityToolkit.Mvvm generated code but without it a COM exception is thrown.
-            this.uiDispatcher.Invoke(() =>
-            {
-                this.XPosition = x;
-                this.YPosition = y;
-            });
+            System.Diagnostics.Debug.WriteLine($"Sprite X: {this.spriteX:0.0}, Y: {this.spriteY:0.0}");
         }
         catch (Exception ex)
         {

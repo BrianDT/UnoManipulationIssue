@@ -15,6 +15,11 @@ using CommunityToolkit.Mvvm.Input;
 public interface IMainViewModel : ISupportsTouchPad
 {
     /// <summary>
+    /// An event that will reactivate the action button
+    /// </summary>
+    event Action? StrikeComplete;
+
+    /// <summary>
     /// Gets the command the records any action furing the maqnipulaqtion
     /// </summary>
     IAsyncRelayCommand StrikeCommand { get; }
@@ -24,6 +29,7 @@ public interface IMainViewModel : ISupportsTouchPad
     /// </summary>
     IAsyncRelayCommand StopCommand { get; }
 
+    /*
     /// <summary>
     /// Gets the X co-ordinate of the sprite
     /// </summary>
@@ -33,6 +39,7 @@ public interface IMainViewModel : ISupportsTouchPad
     /// Gets the Y co-ordinate of the sprite
     /// </summary>
     double YPosition { get; }
+    */
 
     /// <summary>
     /// Gets the button hit response

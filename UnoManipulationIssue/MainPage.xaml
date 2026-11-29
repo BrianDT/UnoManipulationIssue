@@ -2,9 +2,10 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:local="using:UnoManipulationIssue"
+      xmlns:utu="using:Uno.Toolkit.UI"
       Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
       SizeChanged="OnPageSizeChanged">
-  <ScrollViewer IsTabStop="True">
+    <ScrollViewer IsTabStop="True" utu:SafeArea.Insets="Left,Top,Right,Bottom" >
         <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -32,18 +33,33 @@
                 </Grid.ColumnDefinitions>
                 
                 <!--Touch pad-->
-                <Ellipse x:Name="touchPad" Grid.Row="1" Grid.Column="0" Margin="64,64,32,32" Height="200" Width="200" Stroke="LimeGreen" StrokeThickness="2" Fill="Yellow"
-                         ManipulationStarted="Path_ManipulationStarted"
-                         ManipulationDelta="Path_ManipulationDelta"
-                         ManipulationCompleted="Path_ManipulationCompleted"/>
+                <StackPanel Grid.Row="1" Grid.Column="0" Margin="64,64,32,32"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="Uses Manipulation Events"
+                               HorizontalAlignment="Center"/>
+                    <Ellipse x:Name="touchPad1"  Height="200" Width="200" Stroke="LimeGreen" StrokeThickness="2" Fill="Yellow"
+                             ManipulationStarted="Path_ManipulationStarted"
+                             ManipulationDelta="Path_ManipulationDelta"
+                             ManipulationCompleted="Path_ManipulationCompleted"/>
 
+                    <TextBlock Text="Uses Pointer Events" Margin="0,12,0,0"
+                               HorizontalAlignment="Center"/>
+                    <Ellipse x:Name="touchPad2" Height="200" Width="200" Stroke="SlateBlue" StrokeThickness="2" Fill="LightSkyBlue"
+                             PointerPressed="TouchPad_PointerPressed"
+                             PointerMoved="TouchPad_PointerMoved"
+                             PointerReleased="TouchPad_PointerReleased"/>
+                    <TextBlock Text="Button Visual State Name" Margin="0,12,0,0"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="ButtonState" Text="" Margin="0,4,0,0"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+                
                 <Grid Grid.Row="1" Grid.Column="1" SizeChanged="OnDrawingSurfaceSizeChanged" Background="Wheat">
                     <!--Moving sprite-->
                     <SymbolIcon Symbol="Send" HorizontalAlignment="Left" VerticalAlignment="Top"
                                 Foreground="DarkGreen">
                         <SymbolIcon.RenderTransform>
-                            <TranslateTransform X="{x:Bind VM.XPosition, Mode=OneWay}"
-                                                Y="{x:Bind VM.YPosition, Mode=OneWay}" />
+                            <TranslateTransform x:Name="symbolTranslateTransform" X="0" Y="0" />
                         </SymbolIcon.RenderTransform>
                     </SymbolIcon>
                 </Grid>
@@ -63,7 +79,7 @@
 
                                 <VisualStateManager.VisualStateGroups>
 
-                                    <VisualStateGroup x:Name="CommonStates">
+                                    <VisualStateGroup x:Name="CommonStates" CurrentStateChanged="ActionButton_CurrentStateChanged">
                                         <VisualState x:Name="Disabled">
                                             <VisualState.Setters>
                                                 <Setter Target="ellipse.Fill" Value="Gray" />
