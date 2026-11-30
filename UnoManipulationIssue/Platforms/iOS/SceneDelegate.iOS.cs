@@ -1,4 +1,4 @@
-// <copyright file="Main.iOS.cs" company="Visual Software Systems Ltd.">Copyright (c) 2026 All rights reserved</copyright>
+// <copyright file="SceneDelegate.iOS.cs" company="Visual Software Systems Ltd.">Copyright (c) 2026 All rights reserved</copyright>
 namespace UnoManipulationIssue.iOS;
 
 using Foundation;

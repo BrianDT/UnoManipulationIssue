@@ -18,3 +18,4 @@ Should work the same as Windows, Manipulation of one element should not impact o
 23/6/2026 - Updated to Uno 6.5.36
 18/7/2026 - Updated to Uno 6.6.29 and net10
 26/112026 = Updated to Uno 7.0.22
+30/11/2026 -  Uncomment #define IMPLEMENTWORKAROUND in MainPage.xaml.cs to see a rather contrived woraround

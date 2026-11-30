@@ -1,4 +1,5 @@
 // <copyright file="MainPage.xaml.cs" company="Visual Software Systems Ltd.">Copyright (c) 2016, 2024 All rights reserved</copyright>
+////#define IMPLEMENTWORKAROUND
 namespace UnoManipulationIssue;
 
 using System.ComponentModel;
@@ -156,6 +157,7 @@ public sealed partial class MainPage : Page
 
     private void ActionButton_CurrentStateChanged(object sender, VisualStateChangedEventArgs e)
     {
+#if ANDROID && IMPLEMENTWORKAROUND
         this.ButtonState.Text = e.NewState.Name;
 
         if (this.isTrackingPointer)
@@ -178,5 +180,6 @@ public sealed partial class MainPage : Page
                     break;
             }
         }
+#endif
     }
 }
